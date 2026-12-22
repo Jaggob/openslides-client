@@ -6,7 +6,7 @@ import { Permission } from '@app/domain/definitions/permission';
 import { AgendaItemType } from '@app/domain/models/agenda/agenda-item';
 import { PROJECTIONDEFAULT } from '@app/domain/models/projector/projection-default';
 import { MeetingProjectionType } from '@app/gateways/repositories/meeting-repository.service';
-import { infoDialogSettings, largeDialogSettings } from '@app/infrastructure/utils/dialog-settings';
+import { infoDialogSettings } from '@app/infrastructure/utils/dialog-settings';
 import { BaseViewModel } from '@app/site/base/base-view-model';
 import { BaseMeetingListViewComponent } from '@app/site/pages/meetings/base/base-meeting-list-view.component';
 import { hasListOfSpeakers, ViewTopic } from '@app/site/pages/meetings/pages/agenda';
@@ -24,17 +24,13 @@ import { PromptService } from '@app/ui/modules/prompt-dialog';
 import { TreeService } from '@app/ui/modules/sorting/modules/sorting-tree/services';
 import { _ } from '@ngx-translate/core';
 import { TranslateService } from '@ngx-translate/core';
-import { combineLatest, map, Observable } from 'rxjs';
+import { map, Observable } from 'rxjs';
 
 import { TagControllerService } from '../../../../../motions/modules/tags/services/tag-controller.service/tag-controller.service';
 import { ViewTag } from '../../../../../motions/modules/tags/view-models/view-tag';
 import { getTopicDuplicateSubscriptionConfig } from '../../../../agenda.subscription';
 import { AgendaForwardDialogService } from '../../../../components/agenda-forward-dialog/services/agenda-forward-dialog.service';
-import {
-    getSubmissionParents,
-    SUBMISSION_TAG_NAME,
-    TopicSubmitDialogComponent
-} from '../../../../components/topic-submit-dialog/topic-submit-dialog.component';
+import { TopicSubmitDialogService } from '../../../../components/topic-submit-dialog/topic-submit-dialog.service';
 import { TopicControllerService } from '../../../../modules/topics/services/topic-controller.service/topic-controller.service';
 import { AgendaItemControllerService } from '../../../../services/agenda-item-controller.service/agenda-item-controller.service';
 import { AgendaItemFilterService } from '../../services/agenda-item-filter.service/agenda-item-filter.service';
@@ -82,15 +78,6 @@ export class AgendaItemListComponent extends BaseMeetingListViewComponent<ViewAg
         return this.operator.hasPerms(Permission.agendaItemCanManage);
     }
 
-    /**
-     * Agenda items below which participants may submit new topics
-     */
-    public submissionParents: ViewAgendaItem[] = [];
-
-    public get canSubmit(): boolean {
-        return this.submissionParents.length > 0 && this.operator.hasPerms(Permission.motionCanCreate);
-    }
-
     public get canSeeMenu(): boolean {
         return this.operator.hasPerms(
             Permission.agendaItemCanManage,
@@ -132,7 +119,8 @@ export class AgendaItemListComponent extends BaseMeetingListViewComponent<ViewAg
         private treeService: TreeService,
         private tagRepo: TagControllerService,
         private agendaItemMultiselectService: AgendaItemMultiselectService,
-        private forwardService: AgendaForwardDialogService
+        private forwardService: AgendaForwardDialogService,
+        public submitService: TopicSubmitDialogService
     ) {
         super();
         this.canMultiSelect = true;
@@ -171,10 +159,7 @@ export class AgendaItemListComponent extends BaseMeetingListViewComponent<ViewAg
                     this.itemListSlide = null;
                 }
             }),
-            this.tagRepo.getViewModelListObservable().subscribe(tags => (this.tags = tags)),
-            combineLatest([this.agendaItemsObservable, this.tagRepo.getViewModelListObservable()]).subscribe(
-                ([items, tags]) => (this.submissionParents = getSubmissionParents(items, tags))
-            )
+            this.tagRepo.getViewModelListObservable().subscribe(tags => (this.tags = tags))
         );
     }
 
@@ -248,21 +233,6 @@ export class AgendaItemListComponent extends BaseMeetingListViewComponent<ViewAg
             options.queryParams = { parent: parentId };
         }
         this.router.navigate([`topics`, `new`], options);
-    }
-
-    /**
-     * The submission tag is only a switch and would needlessly fill the list.
-     */
-    public getVisibleTags(item: ViewAgendaItem): ViewTag[] {
-        return item.tags?.filter(tag => tag.name !== SUBMISSION_TAG_NAME) ?? [];
-    }
-
-    public openSubmitDialog(): void {
-        this.dialog.open(TopicSubmitDialogComponent, {
-            ...largeDialogSettings,
-            disableClose: true,
-            data: this.submissionParents
-        });
     }
 
     public async forwardAgendaItemsToMeetings(items: ViewAgendaItem[]): Promise<void> {

@@ -35,7 +35,7 @@
     <button color="accent" mat-button type="button" [disabled]="form.invalid || isSending" (click)="submit()">
         <span>{{ 'Submit' | translate }}</span>
     </button>
-    <button mat-button type="button" [disabled]="isSending" [mat-dialog-close]="false">
+    <button mat-button mat-dialog-close type="button" [disabled]="isSending">
         <span>{{ 'Cancel' | translate }}</span>
     </button>
 </mat-dialog-actions>

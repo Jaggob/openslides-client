@@ -1,8 +1,8 @@
 <os-head-bar
-    [hasMainButton]="canManage || canSubmit"
+    [hasMainButton]="canManage || submitService.canSubmit"
     [mainActionTooltip]="(canManage ? 'New topic' : 'Submit report') | translate"
     [multiSelectMode]="isMultiSelect"
-    (mainEvent)="canManage ? onPlusButton() : openSubmitDialog()"
+    (mainEvent)="canManage ? onPlusButton() : submitService.open()"
 >
     <!-- Title -->
     <div class="title-slot">
@@ -83,7 +83,7 @@
     >
         <div class="info-col-items">
             <!-- Tags -->
-            @let visibleTags = getVisibleTags(item);
+            @let visibleTags = submitService.getVisibleTags(item);
             @if (visibleTags.length) {
                 <div>
                     <os-icon-container icon="local_offer" [attr.aria-label]="('Tags' | translate) + ' ' + visibleTags">

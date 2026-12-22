@@ -1,7 +1,7 @@
 import { inject, Service } from '@angular/core';
 import { Identifiable } from '@app/domain/interfaces';
 import { Topic } from '@app/domain/models/topics/topic';
-import { TopicRepositoryService, TopicSubmitPayload } from '@app/gateways/repositories/topics/topic-repository.service';
+import { TopicRepositoryService } from '@app/gateways/repositories/topics/topic-repository.service';
 import { BaseMeetingControllerService } from '@app/site/pages/meetings/base/base-meeting-controller.service';
 import { ViewAgendaItem } from '@app/site/pages/meetings/pages/agenda';
 
@@ -15,10 +15,6 @@ export class TopicControllerService extends BaseMeetingControllerService<ViewTop
 
     public create(...topics: Partial<Topic>[]): Promise<Identifiable[]> {
         return this.repo.create(...topics);
-    }
-
-    public submit(payload: TopicSubmitPayload): Promise<Identifiable> {
-        return this.repo.submit(payload);
     }
 
     public update(update: Partial<Topic>, topic: ViewTopic): Promise<void> {
