@@ -10,6 +10,12 @@ import { createAgendaItem } from '../agenda/functions';
 import { BaseAgendaItemAndListOfSpeakersContentObjectRepository } from '../base-agenda-item-and-list-of-speakers-content-object-repository';
 import { TopicAction } from './topic.action';
 
+export interface TopicSubmitPayload {
+    agenda_parent_id: Id;
+    title: string;
+    text?: string;
+}
+
 @Service()
 export class TopicRepositoryService extends BaseAgendaItemAndListOfSpeakersContentObjectRepository<ViewTopic, Topic> {
     protected baseModelCtor = Topic;
@@ -17,6 +23,10 @@ export class TopicRepositoryService extends BaseAgendaItemAndListOfSpeakersConte
     public create(...topics: any[]): Promise<Identifiable[]> {
         const payload: any[] = topics.map(partialTopic => this.getCreatePayload(partialTopic));
         return this.sendBulkActionToBackend(TopicAction.CREATE, payload);
+    }
+
+    public submit(payload: TopicSubmitPayload): Promise<Identifiable> {
+        return this.sendActionToBackend(TopicAction.SUBMIT, payload);
     }
 
     public update(update: Partial<Topic> & { attachment_mediafile_ids?: Id[] }, viewModel: ViewTopic): Promise<void> {
