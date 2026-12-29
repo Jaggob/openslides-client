@@ -1,7 +1,7 @@
 // Loaded first because of circular imports between the repositories and the operator service.
 import '@app/gateways/repositories/meeting_user';
 
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { Action, ActionService } from '@app/gateways/actions';
@@ -12,7 +12,6 @@ import { TranslateService } from '@ngx-translate/core';
 import { TopicSubmitDialogComponent } from './topic-submit-dialog.component';
 
 describe(`TopicSubmitDialogComponent`, () => {
-    let fixture: ComponentFixture<TopicSubmitDialogComponent>;
     let actions: jasmine.SpyObj<ActionService>;
     let resolve: jasmine.Spy;
     let snackBar: jasmine.SpyObj<MatSnackBar>;
@@ -29,8 +28,7 @@ describe(`TopicSubmitDialogComponent`, () => {
                 { provide: TranslateService, useValue: { instant: (text: string): string => text } }
             ]
         }).overrideComponent(TopicSubmitDialogComponent, { set: { template: ``, imports: [], styleUrls: [] } });
-        fixture = TestBed.createComponent(TopicSubmitDialogComponent);
-        const component = fixture.componentInstance;
+        const component = TestBed.createComponent(TopicSubmitDialogComponent).componentInstance;
         spyOn(component, `raiseError`);
         return component;
     };
@@ -95,10 +93,10 @@ describe(`TopicSubmitDialogComponent`, () => {
     it(`keeps the search shortcut away from the list behind the dialog`, () => {
         create(7);
         const onDocument = jasmine.createSpy(`onDocument`);
-        const press = (modifiers: KeyboardEventInit): void =>
-            fixture.nativeElement.dispatchEvent(
-                new KeyboardEvent(`keydown`, { key: `f`, bubbles: true, ...modifiers })
-            );
+        // The focus may also be outside of the component, e.g. on the frame of the dialog.
+        const press = (modifiers: KeyboardEventInit): void => {
+            document.body.dispatchEvent(new KeyboardEvent(`keydown`, { key: `f`, bubbles: true, ...modifiers }));
+        };
         document.addEventListener(`keydown`, onDocument);
         press({ ctrlKey: true });
         press({ metaKey: true });

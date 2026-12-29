@@ -48,8 +48,8 @@ export class TopicSubmitDialogComponent extends BaseComponent {
     /**
      * The agenda list behind the dialog would move the cursor into its search field.
      */
-    @HostListener(`keydown.control.f`, [`$event`])
-    @HostListener(`keydown.meta.f`, [`$event`])
+    @HostListener(`body:keydown.control.f`, [`$event`])
+    @HostListener(`body:keydown.meta.f`, [`$event`])
     public onSearchShortcut(event: Event): void {
         event.stopPropagation();
     }
