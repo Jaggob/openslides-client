@@ -2,7 +2,7 @@
     [hasMainButton]="canManage || submitService.canSubmit"
     [mainActionTooltip]="(canManage ? 'New topic' : 'Submit report') | translate"
     [multiSelectMode]="isMultiSelect"
-    (mainEvent)="canManage ? onPlusButton() : submitService.open()"
+    (mainEvent)="canManage ? onPlusButton() : submitService.open().catch(raiseError)"
 >
     <!-- Title -->
     <div class="title-slot">
@@ -50,9 +50,16 @@
                 }
 
                 <!-- Title -->
-                <span>
+                <span class="ellipsis-overflow">
                     {{ item.getListTitle() }}
                 </span>
+
+                <!-- Has content -->
+                @if (item.hasContent) {
+                    <span class="content-icon" role="img" [attr.aria-label]="'Has content' | translate">
+                        <mat-icon>description</mat-icon>
+                    </span>
+                }
             </div>
 
             <!-- Subtitle line -->

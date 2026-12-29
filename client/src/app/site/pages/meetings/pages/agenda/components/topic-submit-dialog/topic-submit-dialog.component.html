@@ -2,20 +2,36 @@
 
 <mat-dialog-content>
     <form class="submit-form" [formGroup]="form">
-        <mat-form-field>
-            <mat-label>{{ 'Submit below' | translate }}</mat-label>
-            <mat-select formControlName="agenda_parent_id" required>
-                @for (parent of parents; track parent.id) {
-                    <mat-option [value]="parent.id">{{ parent.getListTitle() }}</mat-option>
-                }
-            </mat-select>
-        </mat-form-field>
+        @if (data.placeholders.length) {
+            <mat-form-field>
+                <mat-label>{{ 'Report' | translate }}</mat-label>
+                <mat-select formControlName="topic_id" required>
+                    @for (placeholder of data.placeholders; track placeholder.id) {
+                        <mat-option [value]="placeholder.id">{{ placeholder.title }}</mat-option>
+                    }
+                    @if (data.parents.length) {
+                        <mat-option [value]="NEW_TOPIC">{{ 'Other report with its own title' | translate }}</mat-option>
+                    }
+                </mat-select>
+            </mat-form-field>
+        }
 
-        <mat-form-field>
-            <mat-label>{{ 'Title' | translate }}</mat-label>
-            <input formControlName="title" matInput maxlength="256" required type="text" />
-            <mat-error>{{ 'The title is required' | translate }}</mat-error>
-        </mat-form-field>
+        @if (form.value.topic_id === NEW_TOPIC) {
+            <mat-form-field>
+                <mat-label>{{ 'Submit below' | translate }}</mat-label>
+                <mat-select formControlName="agenda_parent_id" required>
+                    @for (parent of data.parents; track parent.id) {
+                        <mat-option [value]="parent.id">{{ parent.getListTitle() }}</mat-option>
+                    }
+                </mat-select>
+            </mat-form-field>
+
+            <mat-form-field>
+                <mat-label>{{ 'Title' | translate }}</mat-label>
+                <input formControlName="title" matInput maxlength="256" required type="text" />
+                <mat-error>{{ 'The title is required' | translate }}</mat-error>
+            </mat-form-field>
+        }
 
         <div>
             <h4>{{ 'Text' | translate }}</h4>
@@ -25,6 +41,7 @@
 </mat-dialog-content>
 
 <p class="hint">
+    {{ 'The report becomes visible once the agenda managers have released it.' | translate }}
     {{
         'If the report should have attachments or needs changes after submitting it, please contact the agenda managers.'
             | translate

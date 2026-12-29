@@ -57,6 +57,8 @@ export const getAgendaListSubscriptionConfig: SubscriptionConfigGenerator = (id:
                             `number`,
                             `title`,
                             `text`,
+                            `amendment_paragraphs`,
+                            `description`,
                             `poll_ids`,
                             `attachment_meeting_mediafile_ids`,
                             `agenda_item_id`,

@@ -6680,11 +6680,32 @@ msgstr "Einreichen unter"
 msgid "If the report should have attachments or needs changes after submitting it, please contact the agenda managers."
 msgstr "Falls der Bericht Anhänge haben soll oder nach dem Einreichen noch geändert werden muss, bitte der Redeleitung Bescheid geben."
 
-msgid "The report has been submitted."
-msgstr "Bericht wurde eingereicht."
+msgid "The report has been submitted. It becomes visible once the agenda managers have released it."
+msgstr "Bericht wurde eingereicht. Er wird sichtbar, sobald die Redeleitung ihn freischaltet."
 
 msgid "This agenda item is not open for submissions."
 msgstr "Dieser Tagesordnungspunkt ist nicht für Einreichungen geöffnet."
 
 msgid "Submit"
 msgstr "Einreichen"
+
+msgid "Report"
+msgstr "Bericht"
+
+msgid "The report becomes visible once the agenda managers have released it."
+msgstr "Der Bericht wird erst sichtbar, wenn die Redeleitung ihn freischaltet."
+
+msgid "Other report with its own title"
+msgstr "Anderer Bericht mit eigenem Titel"
+
+msgid "Has content"
+msgstr "Inhalt vorhanden"
+
+msgid "This agenda item already has content or cannot be filled in."
+msgstr "Dieser Tagesordnungspunkt hat schon einen Inhalt oder kann nicht ausgefüllt werden."
+
+msgid "The text is required."
+msgstr "Der Text fehlt."
+
+msgid "There is nothing to submit at the moment."
+msgstr "Im Moment kann hier nichts eingereicht werden."

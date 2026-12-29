@@ -9,7 +9,7 @@ import { ViewAgendaItem } from '@app/site/pages/meetings/pages/agenda';
 import { ComponentServiceCollectorService } from '@app/site/services/component-service-collector.service';
 import { TranslateService } from '@ngx-translate/core';
 
-import { TopicSubmitDialogComponent } from './topic-submit-dialog.component';
+import { TopicPlaceholder, TopicSubmitDialogComponent } from './topic-submit-dialog.component';
 
 describe(`TopicSubmitDialogComponent`, () => {
     let actions: jasmine.SpyObj<ActionService>;
@@ -17,11 +17,19 @@ describe(`TopicSubmitDialogComponent`, () => {
     let snackBar: jasmine.SpyObj<MatSnackBar>;
     let dialogRef: jasmine.SpyObj<MatDialogRef<TopicSubmitDialogComponent>>;
 
-    const create = (...parentIds: number[]): TopicSubmitDialogComponent => {
+    const create = (...parentIds: number[]): TopicSubmitDialogComponent => createWithPlaceholders([], parentIds);
+
+    const createWithPlaceholders = (
+        placeholders: TopicPlaceholder[],
+        parentIds: number[]
+    ): TopicSubmitDialogComponent => {
         TestBed.configureTestingModule({
             imports: [TopicSubmitDialogComponent],
             providers: [
-                { provide: MAT_DIALOG_DATA, useValue: parentIds.map(id => ({ id }) as ViewAgendaItem) },
+                {
+                    provide: MAT_DIALOG_DATA,
+                    useValue: { placeholders, parents: parentIds.map(id => ({ id }) as ViewAgendaItem) }
+                },
                 { provide: MatDialogRef, useValue: dialogRef },
                 { provide: ActionService, useValue: actions },
                 { provide: ComponentServiceCollectorService, useValue: { matSnackBar: snackBar } },
@@ -63,6 +71,35 @@ describe(`TopicSubmitDialogComponent`, () => {
         component.form.patchValue({ title: `  ` });
         await component.submit();
         expect(actions.createFromArray).not.toHaveBeenCalled();
+    });
+
+    it(`fills in a placeholder with nothing but a text`, async () => {
+        const component = createWithPlaceholders([{ id: 20, title: `Finances` }], [7]);
+        expect(component.form.value.topic_id).toBeNull();
+        component.form.patchValue({ text: `<p>Text</p>` });
+        await component.submit();
+        component.form.patchValue({ topic_id: 20, text: `<p></p>` });
+        await component.submit();
+        expect(actions.createFromArray).not.toHaveBeenCalled();
+        component.form.patchValue({ text: `<p>Text</p>` });
+        await component.submit();
+        expect(actions.createFromArray).toHaveBeenCalledOnceWith([
+            { action: `topic.submit_text`, data: [{ id: 20, text: `<p>Text</p>` }] }
+        ]);
+        expect(dialogRef.close).toHaveBeenCalledTimes(1);
+    });
+
+    it(`allows a new topic next to placeholders`, async () => {
+        const component = createWithPlaceholders([{ id: 20, title: `Finances` }], [7]);
+        component.form.patchValue({ topic_id: 20 });
+        component.form.patchValue({ topic_id: component.NEW_TOPIC });
+        await component.submit();
+        expect(actions.createFromArray).not.toHaveBeenCalled();
+        component.form.patchValue({ title: `Report` });
+        await component.submit();
+        expect(actions.createFromArray).toHaveBeenCalledOnceWith([
+            { action: `topic.submit`, data: [{ agenda_parent_id: 7, title: `Report`, text: undefined }] }
+        ]);
     });
 
     it(`stays open if sending fails`, async () => {

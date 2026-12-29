@@ -1,7 +1,11 @@
 import { Collection } from '@app/domain/definitions/key-types';
 import { AgendaItem, ItemTypeChoices } from '@app/domain/models/agenda/agenda-item';
+import { Assignment } from '@app/domain/models/assignments/assignment';
+import { Motion } from '@app/domain/models/motions/motion';
 import { Projection } from '@app/domain/models/projector/projection';
 import { ProjectiondefaultValue } from '@app/domain/models/projector/projection-default';
+import { Topic } from '@app/domain/models/topics/topic';
+import { isEmptyHtml } from '@app/infrastructure/utils/functions';
 import { BaseViewModel, ViewModelRelations } from '@app/site/base/base-view-model';
 import { HasAgendaItem, ViewListOfSpeakers } from '@app/site/pages/meetings/pages/agenda';
 import { MeetingSettingsService } from '@app/site/pages/meetings/services/meeting-settings.service';
@@ -64,6 +68,19 @@ export class ViewAgendaItem extends BaseProjectableViewModel<AgendaItem> {
      */
     public getContentObjectCollection(): Collection | undefined {
         return this.content_object?.collection;
+    }
+
+    /**
+     * Whether there is more to see than the title.
+     */
+    public get hasContent(): boolean {
+        const content: Partial<Topic & Assignment & Pick<Motion, 'amendment_paragraphs'>> = this.content_object ?? {};
+        return (
+            !isEmptyHtml(content.text) ||
+            !isEmptyHtml(content.description) ||
+            !!content.amendment_paragraphs ||
+            !!content.attachment_meeting_mediafile_ids?.length
+        );
     }
 
     /**
