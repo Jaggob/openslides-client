@@ -1,0 +1,41 @@
+<h1 mat-dialog-title>{{ 'Submit report' | translate }}</h1>
+
+<mat-dialog-content>
+    <form class="submit-form" [formGroup]="form">
+        <mat-form-field>
+            <mat-label>{{ 'Submit below' | translate }}</mat-label>
+            <mat-select formControlName="agenda_parent_id" required>
+                @for (parent of parents; track parent.id) {
+                    <mat-option [value]="parent.id">{{ parent.getListTitle() }}</mat-option>
+                }
+            </mat-select>
+        </mat-form-field>
+
+        <mat-form-field>
+            <mat-label>{{ 'Title' | translate }}</mat-label>
+            <input formControlName="title" matInput maxlength="256" required type="text" />
+            <mat-error>{{ 'The title is required' | translate }}</mat-error>
+        </mat-form-field>
+
+        <div>
+            <h4>{{ 'Text' | translate }}</h4>
+            <os-editor formControlName="text"></os-editor>
+        </div>
+    </form>
+</mat-dialog-content>
+
+<p class="hint">
+    {{
+        'If the report should have attachments or needs changes after submitting it, please contact the agenda managers.'
+            | translate
+    }}
+</p>
+
+<mat-dialog-actions>
+    <button color="accent" mat-button type="button" [disabled]="form.invalid || isSending" (click)="submit()">
+        <span>{{ 'Submit' | translate }}</span>
+    </button>
+    <button mat-button mat-dialog-close type="button" [disabled]="isSending">
+        <span>{{ 'Cancel' | translate }}</span>
+    </button>
+</mat-dialog-actions>

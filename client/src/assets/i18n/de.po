@@ -6670,3 +6670,21 @@ msgstr "Ohne Texte"
 
 msgid "The text is too long. Up to 100000 characters including the formatting are allowed."
 msgstr "Der Text ist zu lang. Erlaubt sind bis zu 100.000 Zeichen einschließlich der Formatierung."
+
+msgid "Submit report"
+msgstr "Bericht einreichen"
+
+msgid "Submit below"
+msgstr "Einreichen unter"
+
+msgid "If the report should have attachments or needs changes after submitting it, please contact the agenda managers."
+msgstr "Falls der Bericht Anhänge haben soll oder nach dem Einreichen noch geändert werden muss, bitte der Redeleitung Bescheid geben."
+
+msgid "The report has been submitted."
+msgstr "Bericht wurde eingereicht."
+
+msgid "This agenda item is not open for submissions."
+msgstr "Dieser Tagesordnungspunkt ist nicht für Einreichungen geöffnet."
+
+msgid "Submit"
+msgstr "Einreichen"

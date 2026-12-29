@@ -30,6 +30,7 @@ import { TagControllerService } from '../../../../../motions/modules/tags/servic
 import { ViewTag } from '../../../../../motions/modules/tags/view-models/view-tag';
 import { getTopicDuplicateSubscriptionConfig } from '../../../../agenda.subscription';
 import { AgendaForwardDialogService } from '../../../../components/agenda-forward-dialog/services/agenda-forward-dialog.service';
+import { TopicSubmitDialogService } from '../../../../components/topic-submit-dialog/topic-submit-dialog.service';
 import { TopicControllerService } from '../../../../modules/topics/services/topic-controller.service/topic-controller.service';
 import { AgendaItemControllerService } from '../../../../services/agenda-item-controller.service/agenda-item-controller.service';
 import { AgendaItemFilterService } from '../../services/agenda-item-filter.service/agenda-item-filter.service';
@@ -118,7 +119,8 @@ export class AgendaItemListComponent extends BaseMeetingListViewComponent<ViewAg
         private treeService: TreeService,
         private tagRepo: TagControllerService,
         private agendaItemMultiselectService: AgendaItemMultiselectService,
-        private forwardService: AgendaForwardDialogService
+        private forwardService: AgendaForwardDialogService,
+        public submitService: TopicSubmitDialogService
     ) {
         super();
         this.canMultiSelect = true;

@@ -1,8 +1,8 @@
 <os-head-bar
-    [hasMainButton]="canManage"
-    [mainActionTooltip]="'New topic' | translate"
+    [hasMainButton]="canManage || submitService.canSubmit"
+    [mainActionTooltip]="(canManage ? 'New topic' : 'Submit report') | translate"
     [multiSelectMode]="isMultiSelect"
-    (mainEvent)="onPlusButton()"
+    (mainEvent)="canManage ? onPlusButton() : submitService.open()"
 >
     <!-- Title -->
     <div class="title-slot">
@@ -83,10 +83,11 @@
     >
         <div class="info-col-items">
             <!-- Tags -->
-            @if (item.tags && item.tags.length) {
+            @let visibleTags = submitService.getVisibleTags(item);
+            @if (visibleTags.length) {
                 <div>
-                    <os-icon-container icon="local_offer" [attr.aria-label]="('Tags' | translate) + ' ' + item.tags">
-                        <os-comma-separated-listing [list]="item.tags">
+                    <os-icon-container icon="local_offer" [attr.aria-label]="('Tags' | translate) + ' ' + visibleTags">
+                        <os-comma-separated-listing [list]="visibleTags">
                             <ng-template let-tag>{{ tag.getTitle() }}</ng-template>
                         </os-comma-separated-listing>
                     </os-icon-container>
