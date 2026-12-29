@@ -7,6 +7,7 @@ export enum Presenter {
     GET_USER_SCOPE = `get_user_scope`,
     GET_FORWARDING_COMMITTEES = `get_forwarding_committees`,
     GET_FORWARDING_MEETINGS = `get_forwarding_meetings`,
+    GET_TOPIC_PLACEHOLDERS = `get_topic_placeholders`,
     GET_VALID_TIMEZONES = `get_valid_timezones`,
     SEARCH_USERS = `search_users`,
     SEARCH_DELETED_MODELS = `search_deleted_models`,
