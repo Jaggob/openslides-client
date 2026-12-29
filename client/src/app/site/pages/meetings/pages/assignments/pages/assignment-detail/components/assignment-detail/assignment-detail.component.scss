@@ -69,6 +69,17 @@ mat-card mat-card-content h3 {
             margin: auto 0;
         }
     }
+    .candidate-actions {
+        display: flex;
+        align-items: center;
+        min-height: 48px;
+
+        // Blue marks a projected slide next to it, so the link keeps the normal icon color
+        .about-me-link {
+            color: inherit;
+        }
+    }
+
     .deleted-candidate {
         color: slategrey;
     }
@@ -126,6 +137,13 @@ mat-card mat-card-content h3 {
 
     @include variables.phone {
         padding: 15px 0 0 0;
+    }
+}
+
+// On small screens the edit button floats over the end of the page and would cover the last candidates
+.finished-candidates {
+    @media (max-width: #{variables.$bp-desktop - 1px}) {
+        margin-bottom: 120px !important;
     }
 }
 

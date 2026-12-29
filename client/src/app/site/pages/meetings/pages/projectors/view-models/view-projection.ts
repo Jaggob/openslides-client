@@ -6,6 +6,7 @@ import { ProjectiondefaultValue } from '../../../../../../domain/models/projecto
 import { BaseProjectableViewModel } from '../../../view-models/base-projectable-model';
 import { HasMeeting } from '../../../view-models/has-meeting';
 import { ProjectionBuildDescriptor } from '../../../view-models/projection-build-descriptor';
+import { ASSIGNMENT_CANDIDATE_PROJECTION_TYPE } from '../../assignments/definitions/assignment-candidate-projection';
 import { ViewProjector } from './view-projector';
 
 export class ViewProjection extends BaseProjectableViewModel<Projection> {
@@ -23,7 +24,8 @@ export class ViewProjection extends BaseProjectableViewModel<Projection> {
         return (
             this.content_object_id === descriptor.content_object_id &&
             (!!this.stable === !!descriptor.stable || descriptor.stableToggle) &&
-            ((!this.type && !descriptor.type) || this.type === descriptor.type)
+            ((!this.type && !descriptor.type) || this.type === descriptor.type) &&
+            Object.entries(descriptor.options ?? {}).every(([key, value]) => this.options?.[key] === value)
         );
     }
 
@@ -49,6 +51,8 @@ export class ViewProjection extends BaseProjectableViewModel<Projection> {
             content_object_id: this.content_object_id,
             stable: this.stable,
             type: this.type,
+            // Only the options tell the candidacies of an election apart
+            options: this.type === ASSIGNMENT_CANDIDATE_PROJECTION_TYPE ? this.options : undefined,
             getDialogTitle: this.getTitle,
             projectionDefault: this.getProjectiondefault()
         };

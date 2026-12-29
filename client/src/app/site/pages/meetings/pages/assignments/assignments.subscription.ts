@@ -45,10 +45,17 @@ export const getAssignmentDetailSubscriptionConfig: SubscriptionConfigGenerator 
             },
             { idField: `poll_ids`, ...pollModelRequest },
             { idField: `list_of_speakers_id`, ...listOfSpeakersSpeakerCountSubscription },
+            { idField: `projection_ids`, fieldset: [`type`, `options`] },
             {
                 idField: `candidate_ids`,
                 fieldset: [`weight`],
-                follow: [{ idField: `meeting_user_id`, ...MeetingUserFieldsets.FullNameSubscription }]
+                follow: [
+                    {
+                        idField: `meeting_user_id`,
+                        ...MeetingUserFieldsets.FullNameSubscription,
+                        fieldset: [...(MeetingUserFieldsets.FullNameSubscription.fieldset as string[]), `about_me`]
+                    }
+                ]
             }
         ]
     },

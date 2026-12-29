@@ -1,0 +1,59 @@
+@use 'src/assets/styles/mixins/detail-view-appearance.scss';
+
+// The head bar only shortens h2 titles, but the name of the election can be long
+.title-slot h1 {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    // Padding would be removed by the global .mock-h2 rule
+    margin-right: 8px;
+}
+
+// On small screens the buttons only show arrows and leave more room for the name of the election
+button.candidate-nav-button:not(.candidate-nav-button-wide) {
+    min-width: 40px;
+    padding: 0 8px;
+}
+
+// Same look as the back and forth buttons of the motion view
+button.candidate-nav-button-wide {
+    min-width: 110px;
+    max-width: 20vw;
+}
+
+.candidate-nav-button ::ng-deep .content-node {
+    white-space: nowrap !important;
+    text-overflow: ellipsis;
+    overflow: hidden;
+
+    @supports (-webkit-line-clamp: 3) {
+        white-space: initial !important;
+        display: -webkit-box !important;
+        -webkit-line-clamp: 3;
+        -webkit-box-orient: vertical;
+    }
+}
+
+.candidate-name {
+    margin-top: 0;
+}
+
+.about-me-editor {
+    display: block;
+    margin-top: 16px;
+}
+
+.about-me-hint {
+    margin: 0.5em 0 0 0;
+    font-size: 90%;
+    opacity: 0.7;
+}
+
+.no-about-me {
+    font-style: italic;
+}
+
+:host ::ng-deep .detail-view {
+    overflow-wrap: anywhere;
+    @include detail-view-appearance.detail-view-appearance;
+}

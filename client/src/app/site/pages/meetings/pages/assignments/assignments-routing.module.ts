@@ -30,6 +30,13 @@ const routes: Routes = [
                     import(`./pages/assignment-detail/assignment-detail.module`).then(m => m.AssignmentDetailModule)
             },
             {
+                path: `:id/candidates/:candidateId`,
+                loadChildren: () =>
+                    import(`./pages/assignment-candidate-detail/assignment-candidate-detail.module`).then(
+                        m => m.AssignmentCandidateDetailModule
+                    )
+            },
+            {
                 path: `:id`,
                 loadChildren: () =>
                     import(`./pages/assignment-detail/assignment-detail.module`).then(m => m.AssignmentDetailModule)

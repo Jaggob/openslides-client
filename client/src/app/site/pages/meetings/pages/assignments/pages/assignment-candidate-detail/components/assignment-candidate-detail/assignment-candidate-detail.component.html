@@ -1,0 +1,114 @@
+<os-detail-view [collection]="COLLECTION" (idFound)="onIdFound($event)">
+    <!-- Like the motion view: the head bar has back and forth, editing starts with its main button -->
+    <os-head-bar
+        mainActionTooltip="Edit"
+        mainButtonIcon="edit"
+        [editMode]="isEditingAboutMe"
+        [hasMainButton]="isOwnCandidacy"
+        [nav]="false"
+        [prevUrl]="assignmentUrl"
+        [saveAction]="saveAboutMe"
+        (cancelEditEvent)="isEditingAboutMe = false"
+        (mainEvent)="editAboutMe()"
+    >
+        <!-- Title -->
+        <div class="title-slot">
+            <h1 class="mock-h2">{{ assignment?.getTitle() }}</h1>
+        </div>
+
+        <!-- Back and forth between the candidacies of the election, like in the motion view -->
+        @if ((previousCandidate || nextCandidate) && !isEditingAboutMe) {
+            <div class="extra-controls-slot">
+                <button
+                    class="candidate-nav-button"
+                    mat-button
+                    [attr.aria-label]="getNavLabel(PREVIOUS, previousCandidate)"
+                    [class.candidate-nav-button-wide]="!vp.isMobile"
+                    [disabled]="!previousCandidate"
+                    (click)="navigateToCandidate(previousCandidate)"
+                >
+                    <os-icon-container icon="chevron_left" [hide]="vp.isMobile">
+                        {{ previousCandidate?.getTitle() }}
+                    </os-icon-container>
+                </button>
+                <button
+                    class="candidate-nav-button"
+                    mat-button
+                    [attr.aria-label]="getNavLabel(NEXT, nextCandidate)"
+                    [class.candidate-nav-button-wide]="!vp.isMobile"
+                    [disabled]="!nextCandidate"
+                    (click)="navigateToCandidate(nextCandidate)"
+                >
+                    <os-icon-container icon="chevron_right" [hide]="vp.isMobile" [swap]="true">
+                        {{ nextCandidate?.getTitle() }}
+                    </os-icon-container>
+                </button>
+            </div>
+        }
+
+        <!-- Menu -->
+        <div
+            *osPerms="[
+                permission.projectorCanManage,
+                permission.listOfSpeakersCanSee,
+                permission.listOfSpeakersCanBeSpeaker,
+                permission.userCanUpdate
+            ]"
+            class="menu-slot"
+        >
+            @if (candidate) {
+                <button mat-icon-button type="button" [matMenuTriggerFor]="candidateMenu">
+                    <mat-icon>more_vert</mat-icon>
+                </button>
+            }
+        </div>
+        <mat-menu #candidateMenu="matMenu">
+            <ng-template matMenuContent>
+                @if (assignment && candidate) {
+                    <os-projector-button [menuItem]="true" [object]="candidate | candidacyProjection: assignment" />
+                    <os-speaker-button [menuItem]="true" [object]="assignment" />
+                    @if (candidate.user_id) {
+                        <a *osPerms="permission.userCanUpdate" mat-menu-item [routerLink]="participantEditUrl">
+                            <mat-icon>edit</mat-icon>
+                            <span>{{ 'Edit person' | translate }}</span>
+                        </a>
+                    }
+                }
+            </ng-template>
+        </mat-menu>
+    </os-head-bar>
+
+    @if (candidate) {
+        <mat-card class="os-card spacer-bottom-60">
+            <mat-card-content>
+                <h1 class="candidate-name">{{ candidate.getTitle() }}</h1>
+                @if (isEditingAboutMe) {
+                    <os-editor class="about-me-editor" [formControl]="aboutMeControl"></os-editor>
+                    <p class="about-me-hint">
+                        {{ 'The text is shown in all elections you are a candidate in.' | translate }}
+                    </p>
+                } @else if (candidate.meeting_user?.about_me) {
+                    <div
+                        class="detail-view html-view"
+                        [innerHTML]="candidate.meeting_user?.about_me | trust: 'html'"
+                    ></div>
+                } @else if (canSeeAboutMe) {
+                    <p class="no-about-me">{{ 'No "About me" text has been entered yet.' | translate }}</p>
+                } @else {
+                    <p class="no-about-me">
+                        {{
+                            'The "About me" text is only visible with the permission "Can see participants".'
+                                | translate
+                        }}
+                    </p>
+                }
+            </mat-card-content>
+        </mat-card>
+    } @else if (assignment) {
+        <mat-card class="os-card">
+            <mat-card-content>
+                <p>{{ 'No data available' | translate }}</p>
+            </mat-card-content>
+        </mat-card>
+    }
+</os-detail-view>

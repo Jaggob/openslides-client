@@ -6,6 +6,7 @@ import { TranslateService } from '@ngx-translate/core';
 import { Content } from 'pdfmake/interfaces';
 
 import { ViewAssignment } from '../view-models/view-assignment';
+import { AssignmentAboutMePdfService } from './assignment-about-me-pdf.service';
 import { AssignmentPdfService } from './assignment-pdf.service';
 
 /**
@@ -15,6 +16,7 @@ import { AssignmentPdfService } from './assignment-pdf.service';
 export class AssignmentExportService {
     private translate = inject(TranslateService);
     private assignmentPdfService = inject(AssignmentPdfService);
+    private aboutMePdfService = inject(AssignmentAboutMePdfService);
     private pdfDocumentService = inject(MeetingPdfExportService);
     private meetingSettingsService = inject(MeetingSettingsService);
 
@@ -23,8 +25,13 @@ export class AssignmentExportService {
      *
      * @param assignment the assignment to export
      */
-    public exportSingleAssignment(assignment: ViewAssignment): void {
+    public async exportSingleAssignment(assignment: ViewAssignment): Promise<void> {
+        const includeAboutMe = await this.aboutMePdfService.ask([assignment]);
+        if (includeAboutMe === null) {
+            return;
+        }
         const doc = this.assignmentPdfService.assignmentToDocDef(assignment);
+        this.aboutMePdfService.addTexts(doc, assignment, includeAboutMe);
         const filename = `${this.translate.instant(`Election`)}_${assignment.title}`;
         const metadata = {
             title: filename
@@ -37,8 +44,12 @@ export class AssignmentExportService {
      *
      * @param assignments The list of assignments that should be exported as pdf.
      */
-    public exportMultipleAssignments(assignments: ViewAssignment[]): void {
-        const doc = this.createDocOfMultipleAssignments(assignments);
+    public async exportMultipleAssignments(assignments: ViewAssignment[]): Promise<void> {
+        const includeAboutMe = await this.aboutMePdfService.ask(assignments);
+        if (includeAboutMe === null) {
+            return;
+        }
+        const doc = this.createDocOfMultipleAssignments(assignments, includeAboutMe);
 
         const filename = this.translate.instant(`Elections`);
         const metadata = {
@@ -54,11 +65,12 @@ export class AssignmentExportService {
      *
      * @returns doc definition as object
      */
-    private createDocOfMultipleAssignments(assignments: ViewAssignment[]): Content[] {
+    private createDocOfMultipleAssignments(assignments: ViewAssignment[], includeAboutMe: boolean): Content[] {
         const doc = [];
         const fileList = assignments.map((assignment, index) => {
             try {
                 const assignmentDocDef: any = this.assignmentPdfService.assignmentToDocDef(assignment);
+                this.aboutMePdfService.addTexts(assignmentDocDef, assignment, includeAboutMe);
                 assignmentDocDef[0].id = `${assignment.id}`;
                 return index < assignments.length - 1
                     ? [assignmentDocDef, this.pdfDocumentService.getPageBreak()]

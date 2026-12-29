@@ -124,8 +124,8 @@ export class ProjectorRepositoryService extends BaseMeetingRelatedRepository<Vie
             content_object_id: descriptor.content_object_id,
             meeting_id: this.activeMeetingId
         };
-        if (options) {
-            payload.options = options;
+        if (options || descriptor.options) {
+            payload.options = { ...options, ...descriptor.options };
         }
         if (descriptor.stable === true || descriptor.stable === false) {
             payload.stable = descriptor.stable;
@@ -143,8 +143,9 @@ export class ProjectorRepositoryService extends BaseMeetingRelatedRepository<Vie
         keepActiveProjections?: boolean
     ): Promise<void> {
         const payload = this.createProjectPayload(descriptor, projectors, options);
-        if (keepActiveProjections) {
-            payload.keep_active_projections = keepActiveProjections;
+        // The backend ignores options here: a candidacy would replace the others on all projectors
+        if (keepActiveProjections || descriptor.options) {
+            payload.keep_active_projections = true;
         }
 
         return await this.sendActionToBackend(ProjectorAction.PROJECT, payload);

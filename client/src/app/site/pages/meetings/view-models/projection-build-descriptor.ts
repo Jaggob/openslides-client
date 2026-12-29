@@ -17,6 +17,8 @@ export interface ProjectionBuildDescriptor {
     stable?: boolean;
     stableToggle?: string;
     type?: string;
+    /** Fixed options, always sent to the backend. Only projections with the same values match. */
+    options?: Record<string, unknown>;
     slideOptions?: SlideOptions;
     projectionDefault: ProjectiondefaultValue | null;
 

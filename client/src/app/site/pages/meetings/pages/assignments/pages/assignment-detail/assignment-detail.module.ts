@@ -25,6 +25,7 @@ import { ParticipantSearchSelectorModule } from '../../../../modules/participant
 import { AgendaItemCommonServiceModule } from '../../../agenda/services/agenda-item-common-service.module';
 import { ParticipantCommonServiceModule } from '../../../participants/services/common/participant-common-service.module';
 import { AssignmentPollModule } from '../../modules/assignment-poll/assignment-poll.module';
+import { CandidacyProjectionPipe } from '../../pipes/candidacy-projection.pipe';
 import { AssignmentCommonServiceModule } from '../../services/assignment-common-service.module';
 import { AssignmentExportServiceModule } from '../../services/assignment-export-service.module';
 import { AssignmentDetailRoutingModule } from './assignment-detail-routing.module';
@@ -40,6 +41,7 @@ import { AssignmentDetailServiceModule } from './services/assignment-detail-serv
         AssignmentCommonServiceModule,
         AssignmentExportServiceModule,
         AssignmentPollModule,
+        CandidacyProjectionPipe,
         ParticipantCommonServiceModule,
         ReactiveFormsModule,
         MatCardModule,

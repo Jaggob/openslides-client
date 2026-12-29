@@ -6646,3 +6646,27 @@ msgstr "Unbekannter Nutzer"
 
 msgid "Wifi name"
 msgstr "WLAN-Name"
+
+msgid "No \"About me\" text has been entered yet."
+msgstr "Es wurde noch kein Text unter „Über mich“ eingetragen."
+
+msgid "Edit person"
+msgstr "Person bearbeiten"
+
+msgid "The text is shown in all elections you are a candidate in."
+msgstr "Der Text wird bei allen Wahlen angezeigt, bei denen man kandidiert."
+
+msgid "The \"About me\" text is only visible with the permission \"Can see participants\"."
+msgstr "Der Text unter „Über mich“ ist nur mit dem Recht „Darf Teilnehmende sehen“ sichtbar."
+
+msgid "Include the \"About me\" texts of the candidates in the PDF?"
+msgstr "„Über mich“-Texte der Kandidat*innen ins PDF übernehmen?"
+
+msgid "With texts"
+msgstr "Mit Texten"
+
+msgid "Without texts"
+msgstr "Ohne Texte"
+
+msgid "The text is too long. Up to 100000 characters including the formatting are allowed."
+msgstr "Der Text ist zu lang. Erlaubt sind bis zu 100.000 Zeichen einschließlich der Formatierung."

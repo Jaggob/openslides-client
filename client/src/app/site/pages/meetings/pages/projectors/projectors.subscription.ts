@@ -1,5 +1,6 @@
 import { Id } from '@app/domain/definitions/key-types';
 import { FULL_FIELDSET } from '@app/domain/fieldsets/misc';
+import { MeetingUserFieldsets } from '@app/domain/fieldsets/user';
 import { SubscriptionConfigGenerator } from '@app/domain/interfaces/subscription-config';
 import { MEETING_DEFAULT_PROJECTOR_IDS_KEYS } from '@app/domain/models/meetings/meeting.constants';
 import { ViewMeeting } from '@app/site/pages/meetings/view-models/view-meeting';
@@ -15,6 +16,13 @@ export const projectionContentObjectFieldset = [
     `sequential_number`,
     `agenda_item_id`
 ];
+
+/** Candidacy slides are listed with the name of the candidate. */
+const assignmentCandidateNameFollow = {
+    idField: `candidate_ids`,
+    fieldset: [],
+    follow: [{ idField: `meeting_user_id`, ...MeetingUserFieldsets.FullNameSubscription }]
+};
 
 export const PROJECTOR_LIST_SUBSCRIPTION = `projector_list`;
 export const PROJECTOR_LIST_MINIMAL_SUBSCRIPTION = `projector_list_minimal`;
@@ -40,7 +48,8 @@ export const getProjectorListSubscriptionConfig: SubscriptionConfigGenerator = (
                                     {
                                         idField: `mediafile_id`,
                                         fieldset: [`owner_id`, `pdf_information`, `title`, `mimetype`]
-                                    }
+                                    },
+                                    assignmentCandidateNameFollow
                                 ]
                             }
                         ]
@@ -51,7 +60,10 @@ export const getProjectorListSubscriptionConfig: SubscriptionConfigGenerator = (
                             {
                                 idField: `content_object_id`,
                                 fieldset: projectionContentObjectFieldset,
-                                follow: [{ idField: `mediafile_id`, fieldset: [`owner_id`, `title`] }]
+                                follow: [
+                                    { idField: `mediafile_id`, fieldset: [`owner_id`, `title`] },
+                                    assignmentCandidateNameFollow
+                                ]
                             }
                         ]
                     },
@@ -61,7 +73,10 @@ export const getProjectorListSubscriptionConfig: SubscriptionConfigGenerator = (
                             {
                                 idField: `content_object_id`,
                                 fieldset: projectionContentObjectFieldset,
-                                follow: [{ idField: `mediafile_id`, fieldset: [`owner_id`, `title`] }]
+                                follow: [
+                                    { idField: `mediafile_id`, fieldset: [`owner_id`, `title`] },
+                                    assignmentCandidateNameFollow
+                                ]
                             }
                         ]
                     }

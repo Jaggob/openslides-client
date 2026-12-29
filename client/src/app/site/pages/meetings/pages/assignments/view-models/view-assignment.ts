@@ -1,5 +1,7 @@
 import { HasSequentialNumber } from '@app/domain/interfaces';
+import { ProjectorTitle } from '@app/domain/interfaces/has-projector-title';
 import { Assignment } from '@app/domain/models/assignments/assignment';
+import { Projection } from '@app/domain/models/projector/projection';
 import { PROJECTIONDEFAULT, ProjectiondefaultValue } from '@app/domain/models/projector/projection-default';
 import { HasHistoryEntries } from '@app/gateways/repositories/history-entry/has-history-entries';
 import { ViewModelRelations } from '@app/site/base/base-view-model';
@@ -15,6 +17,7 @@ import { HasTags } from '../../motions/modules/tags/view-models/has-tags';
 import { HasPolls, VotingTextContext } from '../../polls/view-models/has-polls';
 import { ViewPoll } from '../../polls/view-models/view-poll';
 import { AssignmentPhases } from '../definitions';
+import { ASSIGNMENT_CANDIDATE_PROJECTION_TYPE } from '../definitions/assignment-candidate-projection';
 import { ViewAssignmentCandidate } from './view-assignment-candidate';
 
 export class ViewAssignment extends BaseProjectableViewModel<Assignment> {
@@ -68,6 +71,20 @@ export class ViewAssignment extends BaseProjectableViewModel<Assignment> {
 
     public getProjectiondefault(): ProjectiondefaultValue {
         return PROJECTIONDEFAULT.assignment;
+    }
+
+    public override getProjectorTitle(projection: Projection): ProjectorTitle {
+        if (projection?.type === ASSIGNMENT_CANDIDATE_PROJECTION_TYPE) {
+            const candidate = this.candidates?.find(c => c.id === projection.options?.[`assignment_candidate_id`]);
+            if (candidate) {
+                // Without the loaded user the title would be the label for deleted users
+                return candidate.user
+                    ? { title: candidate.getTitle(), subtitle: this.getTitle() }
+                    : { title: this.getTitle(), subtitle: candidate.getVerboseName() };
+            }
+        }
+        // Also for a removed candidacy, the projector shows the election then
+        return super.getProjectorTitle(projection);
     }
 }
 interface IAssignmentRelations extends HasPolls<ViewAssignment> {

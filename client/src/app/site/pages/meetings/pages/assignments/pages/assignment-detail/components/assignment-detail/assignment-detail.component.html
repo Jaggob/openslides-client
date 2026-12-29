@@ -227,25 +227,13 @@
                                 >
                                     <!-- implicit item references into the component using ng-template slot -->
                                     <ng-template let-item>
-                                        <div
-                                            [ngClass]="{
-                                                'single-candidate-line': true,
-                                                'deleted-candidate': !item.user
+                                        <ng-container
+                                            [ngTemplateOutlet]="candidateLineTemplate"
+                                            [ngTemplateOutletContext]="{
+                                                $implicit: item,
+                                                removable: hasPerms('manage')
                                             }"
-                                        >
-                                            <span>{{ item.getTitle() }}</span>
-                                            @if (hasPerms('manage')) {
-                                                <span>
-                                                    <button
-                                                        mat-icon-button
-                                                        [matTooltip]="'Remove candidate' | translate"
-                                                        (click)="removeCandidate(item)"
-                                                    >
-                                                        <mat-icon>clear</mat-icon>
-                                                    </button>
-                                                </span>
-                                            }
-                                        </div>
+                                        ></ng-container>
                                     </ng-template>
                                 </os-sorting-list>
                             </div>
@@ -291,7 +279,61 @@
                 </ng-container>
             </mat-card-content>
         </mat-card>
+    } @else if (assignment?.isFinished && assignmentCandidates.length) {
+        <!-- The candidacies of finished elections stay reachable -->
+        <mat-card class="os-card spacer-bottom-60 finished-candidates">
+            <mat-card-content>
+                <h3>{{ 'Candidates' | translate }} ({{ assignmentCandidates.length }})</h3>
+                <div class="candidates-list">
+                    @for (item of assignmentCandidates; track item.id) {
+                        <ng-container
+                            [ngTemplateOutlet]="candidateLineTemplate"
+                            [ngTemplateOutletContext]="{ $implicit: item, removable: false }"
+                        ></ng-container>
+                    }
+                </div>
+            </mat-card-content>
+        </mat-card>
     }
+</ng-template>
+
+<!-- A candidate with links to the candidacy -->
+<ng-template #candidateLineTemplate let-item let-removable="removable">
+    <div
+        [ngClass]="{
+            'single-candidate-line': true,
+            'deleted-candidate': !item.user
+        }"
+    >
+        <span>
+            @if (item.user) {
+                <a [routerLink]="['candidates', item.id]">{{ item.getTitle() }}</a>
+            } @else {
+                {{ item.getTitle() }}
+            }
+        </span>
+        <span class="candidate-actions">
+            @if (item.user) {
+                @if (item.meeting_user?.about_me) {
+                    <a
+                        class="about-me-link"
+                        mat-icon-button
+                        [attr.aria-label]="'About me' | translate"
+                        [matTooltip]="'About me' | translate"
+                        [routerLink]="['candidates', item.id]"
+                    >
+                        <mat-icon>contact_page</mat-icon>
+                    </a>
+                }
+                <os-projector-button [blendIn]="true" [object]="item | candidacyProjection: assignment" />
+            }
+            @if (removable) {
+                <button mat-icon-button [matTooltip]="'Remove candidate' | translate" (click)="removeCandidate(item)">
+                    <mat-icon>clear</mat-icon>
+                </button>
+            }
+        </span>
+    </div>
 </ng-template>
 
 <!-- Form -->
