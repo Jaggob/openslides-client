@@ -192,10 +192,18 @@ export class AgendaItemListComponent extends BaseMeetingListViewComponent<ViewAg
         if (this.isMultiSelect || !this.canManage) {
             return;
         }
+        const { type, comment } = item;
         const dialogRef = this.dialog.open(AgendaItemInfoDialogComponent, { ...infoDialogSettings, data: item });
 
         dialogRef.afterClosed().subscribe(result => {
             if (result) {
+                // Unchanged values may be outdated: a report submitted in the meantime would become public.
+                if (result.type === type) {
+                    delete result.type;
+                }
+                if (result.comment === comment) {
+                    delete result.comment;
+                }
                 if (result.durationText) {
                     result.duration = this.durationService.stringToDuration(result.durationText);
                 } else {

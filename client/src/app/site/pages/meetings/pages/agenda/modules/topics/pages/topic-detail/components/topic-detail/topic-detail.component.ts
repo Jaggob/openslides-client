@@ -87,6 +87,11 @@ export class TopicDetailComponent extends BaseMeetingComponent implements OnInit
 
     private _topicId: Id | null = null;
 
+    /**
+     * The text at the time the form was last filled or saved
+     */
+    private savedText = ``;
+
     public getTitleFn = (): string => this.topic.getListTitle();
 
     public get showNavigateButtons(): boolean {
@@ -241,6 +246,7 @@ export class TopicDetailComponent extends BaseMeetingComponent implements OnInit
                 file => file.mediafile_id
             );
         }
+        topicPatch.text = this.savedText = topic.text || ``;
         this.topicForm!.patchValue(topicPatch);
     }
 
@@ -303,9 +309,9 @@ export class TopicDetailComponent extends BaseMeetingComponent implements OnInit
      */
     private loadTopicById(): void {
         this.repo.getViewModelObservable(this._topicId!).subscribe(newViewTopic => {
-            // repo sometimes delivers undefined values
+            // repo sometimes delivers undefined values or changes of a topic that was shown before
             // also ensures edition cannot be interrupted by autoupdate
-            if (newViewTopic) {
+            if (newViewTopic?.id === this._topicId) {
                 const title = newViewTopic.getListTitle();
                 super.setTitle(title, true);
                 this.topic = newViewTopic;
@@ -369,7 +375,7 @@ export class TopicDetailComponent extends BaseMeetingComponent implements OnInit
     }
 
     public async applyTopicContent(): Promise<void> {
-        await this.repo.update(this.topicForm!.value, this.topic!);
+        await this.sendUpdate();
         this.applyFeedback = true;
         setTimeout(() => (this.applyFeedback = false), 2000);
     }
@@ -380,8 +386,18 @@ export class TopicDetailComponent extends BaseMeetingComponent implements OnInit
     }
 
     public async updateTopic(): Promise<void> {
-        await this.repo.update(this.topicForm!.value, this.topic!);
+        await this.sendUpdate();
         this.setEditMode(false);
+    }
+
+    /**
+     * Leaves out the text if it was not changed here: participants may have filled in the empty topic
+     * in the meantime.
+     */
+    private async sendUpdate(): Promise<void> {
+        const { text, ...update } = this.topicForm!.value;
+        await this.repo.update(text === this.savedText ? update : { ...update, text }, this.topic!);
+        this.savedText = text;
     }
 
     public onExport(): void {
