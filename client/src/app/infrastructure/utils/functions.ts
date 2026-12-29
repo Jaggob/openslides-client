@@ -89,6 +89,13 @@ export function stripHtmlTags(inputString: string): string {
     return inputString.replace(regexp, ` `).replace(/  +/g, ` `).trim();
 }
 
+/**
+ * Whether there is nothing visible in the html, e.g. only empty paragraphs. The backend uses the same rule.
+ */
+export function isEmptyHtml(html: string | null | undefined): boolean {
+    return !html || /^(?:\s|&nbsp;|<(?!(?:img|iframe|video)\b)[^>]*>)*$/i.test(html);
+}
+
 const VERBOSE_TRUE_FIELDS = [`1`, `on`, `true`];
 
 export function toBoolean(value: string): boolean {

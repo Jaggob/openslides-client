@@ -18,3 +18,24 @@
 .innerTable {
     overflow: hidden;
 }
+
+.title-line {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.content-icon {
+    $icon-size: 18px;
+    flex-shrink: 0;
+    opacity: 0.6;
+    // The link of the row lies below.
+    pointer-events: none;
+
+    .mat-icon {
+        display: block;
+        font-size: $icon-size;
+        height: $icon-size;
+        width: $icon-size;
+    }
+}

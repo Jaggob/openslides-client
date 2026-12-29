@@ -10,6 +10,7 @@ import {
     getShortPreview,
     isEasterEggTime,
     isEmpty,
+    isEmptyHtml,
     isValidId,
     joinTypedArrays,
     ListUpdateData,
@@ -51,6 +52,17 @@ describe(`utils: functions`, () => {
                     `&auml;&#228;&Auml;&#196;&ouml;&#246;&Ouml;&#214;&uuml;&Uuml;&aring;&#229;&Aring;&#197;&szlig;&#223;`
                 )
             ).toBe(`ääÄÄööÖÖüÜååÅÅßß`);
+        });
+    });
+
+    describe(`isEmptyHtml function`, () => {
+        it(`finds html without visible content`, () => {
+            for (const html of [null, undefined, ``, ` \n`, `<p></p>`, `<p><br>&nbsp;\u00a0</p><ul><li></li></ul>`]) {
+                expect(isEmptyHtml(html)).withContext(`${html}`).toBeTrue();
+            }
+            for (const html of [`a`, `<p>0</p>`, `<p><img src="x"></p>`, `<p>&amp;</p>`, `<video>`]) {
+                expect(isEmptyHtml(html)).withContext(html).toBeFalse();
+            }
         });
     });
 
